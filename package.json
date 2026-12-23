@@ -2,7 +2,7 @@
   "name": "zalo-miniapp-invite-qr",
   "private": true,
   "scripts": {
-    "start": "node server.js"
+    "start": "node local.js"
   },
   "dependencies": {
     "qrcode": "^1.5.4"

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mời test Mini App</title>
+<style>
+  body { font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
+  button { font-size: 18px; padding: 12px 28px; border: 0; border-radius: 8px; background: #0068ff; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  img { max-width: 100%; height: auto; margin-top: 16px; }
+  .err { color: #c00; }
+</style>
+</head>
+<body>
+<h2>Tham gia test Mini App</h2>
+<button id="gen">Gen QR</button>
+<div id="out" aria-live="polite"></div>
+<script>
+  const btn = document.getElementById('gen'), out = document.getElementById('out');
+  btn.onclick = async () => {
+    btn.disabled = true;
+    out.textContent = 'Đang tạo...';
+    try {
+      const res = await fetch('/api/invite' + location.search); // forwards ?key=... if present
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || res.status);
+      const exp = new Date(d.expiredTime).toLocaleTimeString('vi-VN');
+      out.innerHTML = '';
+      const img = Object.assign(document.createElement('img'), { src: d.qr, alt: 'QR mời tham gia test Mini App', width: 360, height: 360 });
+      const link = Object.assign(document.createElement('a'), { href: d.inviteLink, textContent: d.inviteLink });
+      const p1 = document.createElement('p'), p2 = document.createElement('p');
+      p1.append(link);
+      p2.textContent = `Quét bằng Zalo. Hết hạn lúc ${exp}`;
+      out.append(img, p1, p2);
+    } catch (e) {
+      out.innerHTML = '';
+      out.append(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Lỗi: ' + e.message }));
+    } finally {
+      btn.disabled = false;
+    }
+  };
+</script>
+</body>
+</html>
