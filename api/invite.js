@@ -14,8 +14,11 @@ async function call(path, opts = {}) {
 
 async function getJwt() {
   if (jwt && Date.now() < jwtExp - 60_000) return jwt;
-  const { ZPL_SK, APP_ID } = process.env;
+  // Dashboard pastes often carry spaces, quotes or the "KEY=" prefix; strip them.
+  const clean = (v, k) => (v || '').replace(/["'\s]/g, '').replace(new RegExp(`^${k}=`), '');
+  const ZPL_SK = clean(process.env.ZPL_SK, 'ZPL_SK'), APP_ID = clean(process.env.APP_ID, 'APP_ID');
   if (!ZPL_SK || !APP_ID) throw new Error('Thiếu biến môi trường ZPL_SK hoặc APP_ID');
+  console.log(`zpl_sk len=${ZPL_SK.length} prefix=${ZPL_SK.slice(0, 5)} region=${process.env.VERCEL_REGION}`); // expect len=62 prefix=DwOS.
   const data = await call(`/admin/get-user-info?appId=${APP_ID}`, { headers: { cookie: `zpl_sk=${ZPL_SK}` } })
     .catch(e => { throw new Error(`Cookie zpl_sk hết hạn hoặc sai, lấy lại từ trình duyệt. ${e.message}`); });
   jwt = data.jwt;
