@@ -3,41 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0060eb">
 <title>Mời test Mini App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
 <style>
-  body { font-family: system-ui, sans-serif; text-align: center; padding: 24px; }
-  button { font-size: 18px; padding: 12px 28px; border: 0; border-radius: 8px; background: #0068ff; color: #fff; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: wait; }
-  img { max-width: 100%; height: auto; margin-top: 16px; }
-  .err { color: #c00; }
+  :root { --blue: #0060eb; --navy: #00245c; --sky: #cfe2ff; --yellow: #ffd23f; --red: #b3142b; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; padding: 32px 24px;
+    display: grid; place-items: center;
+    background: var(--blue); color: #fff;
+    font: 400 17px/1.6 'Be Vietnam Pro', system-ui, sans-serif;
+  }
+  main { width: 100%; max-width: 980px; display: grid; gap: 32px; }
+  h1 { margin: 0 0 12px; font-size: clamp(36px, 6vw, 64px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+  p { margin: 0; }
+  .intro p { max-width: 34ch; color: #e6f0ff; }
+  button {
+    margin-top: 24px; padding: 14px 30px; border: 0; border-radius: 12px;
+    background: var(--yellow); color: var(--navy); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: #ffdf75; }
+  button:disabled { opacity: .7; cursor: wait; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+  #out:not(:empty) { margin-top: 24px; }
+  #out a { display: block; margin-top: 4px; color: #fff; overflow-wrap: anywhere; text-underline-offset: 4px; }
+  #out .err { max-width: 46ch; padding: 14px 18px; border-radius: 12px; background: #fff; color: var(--red); overflow-wrap: anywhere; }
+
+  /* The empty frame is a QR code's three finder squares; the real code lands on top of them. */
+  #frame { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; justify-self: center; background: #fff; border-radius: 28px; overflow: hidden; }
+  #frame i { position: absolute; width: 28%; aspect-ratio: 1; border: 18px solid var(--sky); border-radius: 18px; }
+  #frame i::after { content: ''; position: absolute; inset: 22%; border-radius: 6px; background: var(--sky); }
+  #frame i:nth-of-type(1) { top: 9%; left: 9%; }
+  #frame i:nth-of-type(2) { top: 9%; right: 9%; }
+  #frame i:nth-of-type(3) { bottom: 9%; left: 9%; }
+  #frame img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px; background: #fff; }
+
+  @media (min-width: 760px) {
+    main { grid-template-columns: 1fr 420px; gap: 64px; align-items: center; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #frame.loading i { animation: pulse 1.2s ease-in-out infinite; }
+    #frame.loading i:nth-of-type(2) { animation-delay: .15s; }
+    #frame.loading i:nth-of-type(3) { animation-delay: .3s; }
+    #frame img { animation: land .35s ease-out; }
+  }
+  @keyframes pulse { 50% { opacity: .35; } }
+  @keyframes land { from { opacity: 0; transform: scale(.94); } }
 </style>
 </head>
 <body>
-<h2>Tham gia test Mini App</h2>
-<button id="gen">Gen QR</button>
-<div id="out" aria-live="polite"></div>
+<main>
+  <div class="intro">
+    <h1>Tham gia test Mini App</h1>
+    <p>Tạo mã, quét bằng Zalo là vào test được ngay.</p>
+    <button id="gen">Tạo mã QR</button>
+    <div id="out" aria-live="polite"></div>
+  </div>
+  <div id="frame"><i></i><i></i><i></i></div>
+</main>
 <script>
-  const btn = document.getElementById('gen'), out = document.getElementById('out');
+  const btn = document.getElementById('gen'), out = document.getElementById('out'), frame = document.getElementById('frame');
   btn.onclick = async () => {
     btn.disabled = true;
     out.textContent = 'Đang tạo...';
+    frame.querySelector('img')?.remove();
+    frame.classList.add('loading');
     try {
       const res = await fetch('/api/invite' + location.search); // forwards ?key=... if present
       const d = await res.json();
       if (!res.ok) throw new Error(d.error || res.status);
       const exp = new Date(d.expiredTime).toLocaleTimeString('vi-VN');
-      out.innerHTML = '';
-      const img = Object.assign(document.createElement('img'), { src: d.qr, alt: 'QR mời tham gia test Mini App', width: 360, height: 360 });
+      const img = Object.assign(document.createElement('img'), { src: d.qr, alt: 'QR mời tham gia test Mini App' });
       const link = Object.assign(document.createElement('a'), { href: d.inviteLink, textContent: d.inviteLink });
-      const p1 = document.createElement('p'), p2 = document.createElement('p');
-      p1.append(link);
-      p2.textContent = `Quét bằng Zalo. Hết hạn lúc ${exp}`;
-      out.append(img, p1, p2);
+      const p = document.createElement('p');
+      p.textContent = `Mã hết hạn lúc ${exp}. Đang dùng điện thoại? Mở link này:`;
+      frame.append(img);
+      out.replaceChildren(p, link);
     } catch (e) {
-      out.innerHTML = '';
-      out.append(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Lỗi: ' + e.message }));
+      out.replaceChildren(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Lỗi: ' + e.message }));
     } finally {
       btn.disabled = false;
+      frame.classList.remove('loading');
     }
   };
 </script>
