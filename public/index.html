@@ -17,38 +17,40 @@
     background: var(--blue); color: #fff;
     font: 400 17px/1.6 'Be Vietnam Pro', system-ui, sans-serif;
   }
-  main { width: 100%; max-width: 980px; display: grid; gap: 32px; }
+  main { width: 100%; max-width: 980px; display: grid; gap: 48px; }
   h1 { margin: 0 0 12px; font-size: clamp(36px, 6vw, 64px); font-weight: 800; line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+  h2 { margin: 0 0 4px; font-size: 24px; font-weight: 800; line-height: 1.3; }
   p { margin: 0; }
-  .intro p { max-width: 34ch; color: #e6f0ff; }
+  .intro p { color: #e6f0ff; }
   button {
-    margin-top: 24px; padding: 14px 30px; border: 0; border-radius: 12px;
+    margin: 20px 0 24px; padding: 14px 30px; border: 0; border-radius: 12px;
     background: var(--yellow); color: var(--navy); font: inherit; font-weight: 600; cursor: pointer;
   }
   button:hover { background: #ffdf75; }
   button:disabled { opacity: .7; cursor: wait; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-  #out:not(:empty) { margin-top: 24px; }
-  #out a { display: block; margin-top: 4px; color: #fff; overflow-wrap: anywhere; text-underline-offset: 4px; }
-  #out .err { max-width: 46ch; padding: 14px 18px; border-radius: 12px; background: #fff; color: var(--red); overflow-wrap: anywhere; }
+  .out:not(:empty) { margin-top: 24px; }
+  .out a { display: block; margin-top: 4px; color: #fff; overflow-wrap: anywhere; text-underline-offset: 4px; }
+  .out .err { max-width: 46ch; padding: 14px 18px; border-radius: 12px; background: #fff; color: var(--red); overflow-wrap: anywhere; }
 
   /* The empty frame is a QR code's three finder squares; the real code lands on top of them. */
-  #frame { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; justify-self: center; background: #fff; border-radius: 28px; overflow: hidden; }
-  #frame i { position: absolute; width: 28%; aspect-ratio: 1; border: 18px solid var(--sky); border-radius: 18px; }
-  #frame i::after { content: ''; position: absolute; inset: 22%; border-radius: 6px; background: var(--sky); }
-  #frame i:nth-of-type(1) { top: 9%; left: 9%; }
-  #frame i:nth-of-type(2) { top: 9%; right: 9%; }
-  #frame i:nth-of-type(3) { bottom: 9%; left: 9%; }
-  #frame img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px; background: #fff; }
+  .frame { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1; background: #fff; border-radius: 28px; overflow: hidden; }
+  .frame i { position: absolute; width: 28%; aspect-ratio: 1; border: 18px solid var(--sky); border-radius: 18px; }
+  .frame i::after { content: ''; position: absolute; inset: 22%; border-radius: 6px; background: var(--sky); }
+  .frame i:nth-of-type(1) { top: 9%; left: 9%; }
+  .frame i:nth-of-type(2) { top: 9%; right: 9%; }
+  .frame i:nth-of-type(3) { bottom: 9%; left: 9%; }
+  .frame img { position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px; background: #fff; }
 
   @media (min-width: 760px) {
-    main { grid-template-columns: 1fr 420px; gap: 64px; align-items: center; }
+    main { grid-template-columns: 1fr 1fr; gap: 48px 64px; }
+    .intro { grid-column: 1 / -1; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    #frame.loading i { animation: pulse 1.2s ease-in-out infinite; }
-    #frame.loading i:nth-of-type(2) { animation-delay: .15s; }
-    #frame.loading i:nth-of-type(3) { animation-delay: .3s; }
-    #frame img { animation: land .35s ease-out; }
+    .frame.loading i { animation: pulse 1.2s ease-in-out infinite; }
+    .frame.loading i:nth-of-type(2) { animation-delay: .15s; }
+    .frame.loading i:nth-of-type(3) { animation-delay: .3s; }
+    .frame img { animation: land .35s ease-out; }
   }
   @keyframes pulse { 50% { opacity: .35; } }
   @keyframes land { from { opacity: 0; transform: scale(.94); } }
@@ -58,37 +60,66 @@
 <main>
   <div class="intro">
     <h1>Tham gia test Mini App</h1>
-    <p>Tạo mã, quét bằng Zalo là vào test được ngay.</p>
-    <button id="gen">Tạo mã QR</button>
-    <div id="out" aria-live="polite"></div>
+    <p>Làm lần lượt 2 bước, quét cả hai mã bằng Zalo.</p>
   </div>
-  <div id="frame"><i></i><i></i><i></i></div>
+  <section id="join">
+    <h2>Bước 1: Tham gia test</h2>
+    <p>Quét mã này trước để được vào nhóm test.</p>
+    <button>Tạo mã tham gia</button>
+    <div class="frame"><i></i><i></i><i></i></div>
+    <div class="out" aria-live="polite"></div>
+  </section>
+  <section id="open">
+    <h2>Bước 2: Mở Mini App</h2>
+    <p>Tham gia xong bước 1 rồi mới quét mã này.</p>
+    <button>Tạo mã mở app</button>
+    <div class="frame"><i></i><i></i><i></i></div>
+    <div class="out" aria-live="polite"></div>
+  </section>
 </main>
 <script>
-  const btn = document.getElementById('gen'), out = document.getElementById('out'), frame = document.getElementById('frame');
-  btn.onclick = async () => {
-    btn.disabled = true;
-    out.textContent = 'Đang tạo...';
-    frame.querySelector('img')?.remove();
-    frame.classList.add('loading');
-    try {
-      const res = await fetch('/api/invite' + location.search); // forwards ?key=... if present
-      const d = await res.json();
-      if (!res.ok) throw new Error(d.error || res.status);
-      const exp = new Date(d.expiredTime).toLocaleTimeString('vi-VN');
-      const img = Object.assign(document.createElement('img'), { src: d.qr, alt: 'QR mời tham gia test Mini App' });
-      const link = Object.assign(document.createElement('a'), { href: d.inviteLink, textContent: d.inviteLink });
-      const p = document.createElement('p');
-      p.textContent = `Mã hết hạn lúc ${exp}. Đang dùng điện thoại? Mở link này:`;
-      frame.append(img);
-      out.replaceChildren(p, link);
-    } catch (e) {
-      out.replaceChildren(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Lỗi: ' + e.message }));
-    } finally {
-      btn.disabled = false;
-      frame.classList.remove('loading');
-    }
-  };
+  // load() returns { qr, link, alt, note }
+  function setup(id, load) {
+    const root = document.getElementById(id);
+    const btn = root.querySelector('button'), out = root.querySelector('.out'), frame = root.querySelector('.frame');
+    btn.onclick = async () => {
+      btn.disabled = true;
+      out.textContent = 'Đang tạo...';
+      frame.querySelector('img')?.remove();
+      frame.classList.add('loading');
+      try {
+        const d = await load();
+        const img = Object.assign(document.createElement('img'), { src: d.qr, alt: d.alt });
+        const link = Object.assign(document.createElement('a'), { href: d.link, textContent: d.link });
+        const p = document.createElement('p');
+        p.textContent = `${d.note}Đang dùng điện thoại? Mở link này:`;
+        frame.append(img);
+        out.replaceChildren(p, link);
+      } catch (e) {
+        out.replaceChildren(Object.assign(document.createElement('p'), { className: 'err', textContent: 'Lỗi: ' + e.message }));
+      } finally {
+        btn.disabled = false;
+        frame.classList.remove('loading');
+      }
+    };
+  }
+
+  setup('join', async () => {
+    const res = await fetch('/api/invite' + location.search); // forwards ?key=... if present
+    const d = await res.json();
+    if (!res.ok) throw new Error(d.error || res.status);
+    const exp = new Date(d.expiredTime).toLocaleTimeString('vi-VN');
+    return { qr: d.qr, link: d.inviteLink, alt: 'QR mời tham gia test Mini App', note: `Mã hết hạn lúc ${exp}. ` };
+  });
+
+  // Fixed link, so its QR is a static file. If the link changes, regenerate it:
+  // npx qrcode -t svg -q 2 -o public/open-qr.svg "<link>"
+  setup('open', async () => ({
+    qr: '/open-qr.svg',
+    link: 'https://zalo.me/s/3858027871368387775/?env=TESTING',
+    alt: 'QR mở Mini App bản TESTING',
+    note: '',
+  }));
 </script>
 </body>
 </html>
