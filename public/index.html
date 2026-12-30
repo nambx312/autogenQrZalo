@@ -45,6 +45,7 @@
   @media (min-width: 760px) {
     main { grid-template-columns: 1fr 1fr; gap: 48px 64px; }
     .intro { grid-column: 1 / -1; }
+    section { display: grid; grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; justify-items: start; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .frame.loading i { animation: pulse 1.2s ease-in-out infinite; }
@@ -64,7 +65,7 @@
   </div>
   <section id="join">
     <h2>Bước 1: Tham gia test</h2>
-    <p>Quét mã này trước để được vào nhóm test.</p>
+    <p>Quét mã này trước để được vào nhóm test. Chỉ cần quét một lần, những lần sau vào thẳng bước 2.</p>
     <button>Tạo mã tham gia</button>
     <div class="frame"><i></i><i></i><i></i></div>
     <div class="out" aria-live="polite"></div>
